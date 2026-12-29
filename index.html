@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare real costs per unit across cartons, pack sizes, weights and volumes. Works offline. 中英双语采购与家庭比价工具。">
+<title>PackDelta · 同量比价</title>
+<style>
+:root{--ink:#18372f;--paper:#f6f4ea;--lime:#e0ef9d;--rust:#b9391a;--muted:#52665e;--line:#ced5c6}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}main,header,footer{max-width:1150px;margin:auto;padding:0 32px}header,footer,.row,.actions,.seg,.stat{display:flex;align-items:center;gap:12px}header{height:76px;justify-content:space-between;border-bottom:1px solid var(--line)}.logo{font:800 23px/1.2 Georgia,serif;letter-spacing:-1px;gap:9px}.logo svg{height:38px;width:38px}small,.muted,footer{color:var(--muted);font-size:13px}button,input,select{font:inherit;color:inherit;border:1px solid #b9c6b9;background:white;border-radius:8px;min-width:0;padding:9px 10px}button,select{cursor:pointer}button{font-weight:650}button:hover,a:hover{filter:brightness(.93);text-decoration:underline}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bf6412;outline-offset:3px}header button,header select{background:transparent;font-size:14px;padding:6px 9px}.hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin:32px 0 23px}.eyebrow{font:700 12px/1.5 system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--rust)}h1,h2,p{margin:0}h1{font:800 clamp(32px,3.8vw,51px)/1.14 Georgia,"Microsoft YaHei",serif;letter-spacing:-1.7px;margin:8px 0 10px}h2{font-size:19px;line-height:1.36}.hero p{font-size:15px;color:var(--muted)}.seg{gap:4px;flex-wrap:wrap;padding:4px;background:#e8e9dc;border-radius:10px}.seg button{background:transparent;border:1px solid transparent;font-size:13px;padding:7px 11px;white-space:nowrap}.seg .active{background:white;box-shadow:0 1px 4px #394d361f;border-color:#d3d9ca}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:19px;align-items:stretch}.card,.result,.list{border-radius:18px;padding:25px 26px}.card,.list{border:1px solid var(--line);background:#fffefa}.fields{display:grid;gap:10px;grid-template-columns:1.15fr 1fr 1fr .94fr;align-items:start}.big{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.label,label{display:block;font-size:13px;font-weight:650}input,select{width:100%;margin-top:5px;padding:10px;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}header select{width:auto;margin:0}input:invalid{box-shadow:none}input[aria-invalid=true]{border:2px solid var(--rust)}.line{margin:19px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.line b{font-size:15px}.tag{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:#dfe9e0;color:#224138;font:700 13px/1.2 system-ui;width:24px;height:24px;margin-right:8px}.b{background:#ffdec7;color:#742409}.actions{margin:20px 0 0;justify-content:space-between;flex-wrap:wrap}.dark{color:white;background:var(--ink);border-color:var(--ink);padding:10px 19px}.plain{background:transparent;border:0;padding:5px 1px;font-size:14px}button:disabled{opacity:.42;cursor:default;text-decoration:none}.result{background:#173d33;color:#fffef4;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:17px}.result svg{width:90px;height:67px;position:absolute;right:20px;top:16px;color:#e0ef9d}.result h2{font-weight:500;font-size:15px;max-width:69%}.heroNum{font:500 clamp(40px,5.2vw,67px)/1.1 Georgia,serif;letter-spacing:-2px;margin:16px 0 7px;overflow-wrap:anywhere}.pos{color:#ffb18a}.neg{color:var(--lime)}.insight{font-size:14px;color:#f8f5e5}.stat{justify-content:space-between;font-size:14px}.stat b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.track{height:8px;margin:7px 0 14px;background:#32564b;border-radius:3px}.track i{background:#b9cbba;display:block;height:100%;border-radius:3px}.track:last-child{margin-bottom:0}.impact{padding-top:16px;border-top:1px dashed #8fa698;font-size:14px}.impact strong{display:block;font-size:28px;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}.impact small{color:#d5e2d9;font-size:12px}.warn{color:var(--rust);font-weight:650;margin-top:12px}.warn:empty{display:none}.list{margin:18px 0 10px}.bar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:10px 8px;white-space:nowrap}th{color:var(--muted);font-size:13px}th:first-child,td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:100px}td button{font-size:12px;padding:5px 9px}.empty{border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted);font-size:14px}.bar .row{flex-wrap:wrap}.list .row button{font-size:13px}footer{margin:16px auto 32px;justify-content:space-between;flex-wrap:wrap}a{color:var(--ink)}details{margin:16px 0 22px;color:var(--muted);font-size:14px;max-width:890px}summary{cursor:pointer;font-weight:650}details p{margin-top:7px}.rate{text-align:right;overflow-wrap:anywhere}#feedback{min-height:22px}html[lang=en] h1{letter-spacing:-2px}
+@media(max-width:900px){.hero{align-items:start;flex-direction:column}.grid{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr 1fr}.card,.result,.list{padding:20px}.heroNum{margin-top:38px}}
+@media(max-width:700px){main,header,footer{padding-left:15px;padding-right:15px}header{height:64px}.logo{font-size:20px;gap:5px}.logo svg{width:29px}.row{gap:7px}.grid{grid-template-columns:1fr;gap:13px}.hero{margin:22px 0 15px}.seg button{padding:7px 8px}.fields{grid-template-columns:1.12fr 1fr 1fr .91fr;gap:6px}.big{gap:10px}.card,.result,.list{padding:17px 15px}.line{margin-top:15px}input,select{padding:9px 6px}label{font-size:12px}h1{letter-spacing:-1px}.heroNum{margin-top:10px}.hero p{font-size:14px}.result svg{height:53px;width:70px}.list .row button{padding:7px}.result{gap:20px}.impact strong{font-size:24px}}
+@media(max-width:365px){.fields{grid-template-columns:1fr 1fr}.logo svg{display:none}}
+@media print{header,main,footer{padding:0}.seg,button,footer,.empty,#feedback,details,header .row:last-child{display:none}.card,.result,.list{break-inside:avoid;padding:10px}.grid{grid-template-columns:1.4fr 1fr}.result,.result *{color:black!important;background:white!important}.result svg,.track{display:none}.fields{grid-template-columns:1fr 1fr}.heroNum{font-size:32px}.scroll{overflow:visible}td,th{font-size:10px;padding:6px 2px}body{background:white}}
+</style></head>
+<body>
+<header><div class="row logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#153b31"/><path d="M8 14l12-6 12 6v13L20 33 8 27Z" fill="#dfee99"/><path d="M8 14l12 6 12-6M20 20v13M14 11l12 6v6" stroke="#153b31" stroke-width="2" fill="none"/></svg>PackDelta</div>
+<div class="row"><select id="curr" aria-label="Currency / 货币"><option>CNY</option><option>USD</option><option>EUR</option><option>GBP</option><option>HKD</option><option>CAD</option><option>AUD</option><option>INR</option><option>JPY</option><option>KRW</option><option>BRL</option></select><button id="language">English</button></div></header>
+<main>
+<section class="hero"><div><span class="eyebrow" data-k="kicker"></span><h1 data-k="title"></h1><p data-k="intro"></p></div><div class="seg" id="presets"><button data-demo="0" data-k="cafe"></button><button data-demo="1" data-k="home"></button><button data-demo="2" data-k="hotel"></button></div></section>
+<div class="grid">
+<section class="card">
+<div class="big"><label><span data-k="item"></span><input id="name" maxlength="64" autocomplete="off"></label><label><span data-k="volume"></span><input id="qty" inputmode="numeric" autocomplete="off"></label></div>
+<div id="packs"></div>
+<div class="warn" role="alert" id="error"></div>
+<div class="actions"><button class="plain" id="swap" data-k="swap"></button><button id="save" class="dark" data-k="save"></button></div>
+</section>
+<section class="result" aria-live="polite">
+<svg viewBox="0 0 96 70" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">
+<path d="M6 21 32 8 57 20 31 34Z" fill="#385849"/><path d="M6 21v29l25 13 26-14V20L31 34ZM31 34v29M18 15l25 13v11l6-3V25L24 12" fill="#173d33"/>
+<path d="M42 35 69 22 91 33v23L65 69 42 58Z" fill="#e0ef9d" stroke="#173d33" stroke-width="3"/>
+<path d="M42 35 69 22 91 33v23L65 69 42 58Z" fill="#e0ef9d"/><path d="m42 35 23 12 26-14M65 47v22M54 29l23 12v9l5-3v-9L59 27" stroke="#18372f"/>
+</svg>
+<div><h2 data-k="delta"></h2><div class="heroNum" id="change">—</div><p class="insight" id="insight"></p></div>
+<div id="bars"></div>
+<div class="impact"><span data-k="monthly"></span><strong id="money"></strong><small id="basis"></small></div>
+</section></div>
+<section class="list"><div class="bar"><h2 data-k="list"></h2><div class="row"><button id="print" data-k="print"></button><button id="csv" data-k="csv" disabled></button></div></div>
+<div class="scroll" id="rows"></div><div class="bar"><strong id="total"></strong><small id="feedback" aria-live="polite"></small></div>
+<small data-k="local"></small></section>
+<details><summary data-k="how"></summary><p data-k="formula"></p><p data-k="note"></p></details>
+</main><footer><span data-k="privacy"></span><a href="https://github.com/Dante9k/packdelta/issues/new" target="_blank" rel="noopener noreferrer" data-k="ask"></a></footer>
+<script id="math">
+'use strict';
+const units = {
+  kg:['kg',1],g:['kg',.001],lb:['kg',.45359237],oz:['kg',.45359237/16],
+  L:['L',1],mL:['L',.001],ea:['ea',1]
+};
+function positive(x,integer=false){
+  const text=String(x).trim();
+  if(!/^(?:\d+|\d*\.\d{1,6})$/.test(text)||+text<=0||+text>1e7||(integer&&!Number.isInteger(+text)))throw Error('bad');
+  return Number(text);
+}
+function normalize(row){
+  const [p,n,q,u]=row;
+  if(!Object.hasOwn(units,u))throw Error('bad');
+  const [base,scale]=units[u],size=positive(n,true)*positive(q,base==='ea')*scale,price=positive(p);
+  if(size>1e9||size<1e-6)throw Error('bad');
+  return {base,size,price,rate:price/size};
+}
+function compare(a,b,count){
+  const A=normalize(a),B=normalize(b),qty=positive(count,true);
+  if(A.base!==B.base)throw Error('mismatch');
+  const tidy=x=>Math.abs(x)<1e-10?0:x;
+  const ratio=tidy(B.rate/A.rate-1),gross=tidy(B.price/A.price-1);
+  const change=ratio===0?0:(B.price-A.rate*B.size)*qty;
+  if(Math.abs(change)>1e12)throw Error('bad');
+  return {A,B,qty,ratio,gross,change,amount:B.size*qty};
+}
+function safeCell(str){
+  const s=String(str).replace(/[\u0000-\u001f\u007f]/g,' ');
+  const clean=typeof str==='string' && /^\s*[=+@\-＝＋＠－]/u.test(s)?"'"+s:s;
+  return '"'+clean.replaceAll('"','""')+'"';
+}
+function toCSV(matrix){return '\uFEFF'+matrix.map(r=>r.map(safeCell).join(',')).join('\r\n');}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const words={
+kicker:['同量比价 · 本机计算','Unit price check · Runs locally'],title:['整箱便宜了，单价呢？','Cheaper box, better deal?'],
+intro:['输入两种包装的实付价和净含量，按相同用量比较。','Compare two packs at the same quantity, including any fees in the price.'],
+cafe:['餐厅采购','Kitchen'],home:['家庭购物','Groceries'],hotel:['客房耗材','Hospitality'],
+item:['商品名称','Item'],volume:['每月买几箱 B','B boxes / month'],
+a:['原包装','Original pack'],b:['新包装','New pack'],price:['整箱实付','Box price'],count:['每箱件数','Items / box'],size:['每件净含量','Size / item'],unit:['单位','Unit'],
+ea:['件','item'],swap:['⇄  互换 A 和 B','⇄  Swap packs'],save:['＋  加入对比单','＋  Add to list'],
+delta:['B 的单位价格变化','B unit price change'],monthly:['按相同用量，每月成本变化','Monthly cost change at equal usage'],
+list:['本次对比单','Comparison list'],print:['打印 / 存 PDF','Print / PDF'],csv:['导出 CSV','Export CSV'],
+empty:['加入商品后，在这里汇总每月差额。','Add an item to see the combined monthly impact.'],
+local:['刷新页面会清空记录。币种只作标记，不换汇。','Refreshing clears the list. Currency is a label only. No conversion.'],
+how:['如何计算？','How does this work?'],
+formula:['每单位成本 = 整箱实付 ÷（件数 × 每件净含量）。月差额 =（B 单价 − A 单价）× 每月 B 总用量。例子里，12 包 120 元换成 10 包 114 元，每包从 10 元变为 11.40 元。','Unit cost = box price ÷ (items × size). Monthly change = (B rate − A rate) × monthly B quantity. For example, 120 for 12 bags becomes 114 for 10. Each bag goes from 10 to 11.40.'],
+note:['散装按 1 件填写。只计件时每件净含量填 1，单位选件。按同一币种、相同税费和运费口径输入实付价。kg 和 L 分别为重量和容量基准，oz 指重量盎司。估算不含整箱取整、损耗和品质差异。','For a single bag, enter 1 item. For individual pieces, enter size 1 and choose item. Include taxes and delivery consistently. Weight uses kg and volume uses L. Ounces are weight only. Estimates ignore whole-box rounding, waste and quality differences.'],
+privacy:['内置示例均为虚构。无账号，无上传。','Fictional examples. No login or upload.'],
+ask:['反馈或申请新格式 ↗（公开，请用示例数据）','Request a format ↗  · Public, use fictional data only'],
+bad:['请输入大于 0 的合理数字，件数和箱数需为整数。小数最多六位。','Enter positive values. Items and boxes must be whole numbers. Use up to six decimal places.'],
+mismatch:['重量、容量和件数不能混算。请选用同类单位。','Compare weight with weight, volume with volume, or items with items.'],
+box:['整箱价格','Box price'],net:['净含量','Contents'],same:['不变','unchanged'],rise:['增加','up'],fall:['减少','down'],but:['，单位价格却',' but unit price is '],and:['，单位价格',' and unit price is '],
+impact:['月差额','Monthly Δ'],total:['合计月差额','Total monthly change'],remove:['移除','Remove'],load:['载入','Load'],blank:['请填写商品名称。','Enter an item name.'],added:['已加入，可继续比较。','Added. Compare another item.'],
+locked:['已有记录时不能更换币种。','Remove all rows before changing currency.'],exchange:['已互换，月箱数按新的 B 计算。','Swapped. Monthly boxes now refer to the new B.'],
+saved:['已在对比单中','Already on list'],updated:['已更新同名商品。','Updated the matching item.'],replace:['更新同名商品','Update matching item'],
+};
+const demo=[
+  [['意面','Pasta'],[120,12,500,'g'],[114,10,500,'g'],20],
+  [['燕麦片','Rolled oats'],[22,1,1,'kg'],[19,1,800,'g'],2],
+  [['客房洗手液','Guest hand wash'],[132,12,500,'mL'],[115,5,1,'L'],8]
+];
+let lang=location.hash==='#zh'?0:location.hash==='#en'?1:/^zh/i.test(navigator.language)?0:1;
+const t=key=>words[key][lang],unit=u=>u==='ea'?t('ea'):u;
+let chosen=0,cache=[],current=null;
+const locale=()=>lang?'en-US':'zh-CN';
+const fmt=(x,d=2,min=0)=>Number(x).toLocaleString(locale(),{maximumFractionDigits:d,minimumFractionDigits:min});
+const cash=(x,detail=false)=>{
+  const c=$('curr').value;
+  let digits=detail?4:2;
+  if(Math.abs(x)>0 && Math.abs(x)<10**(-digits))return c+' '+x.toExponential(2);
+  return c+' '+fmt(x,digits,2);
+};
+const signed=x=>(x>0?'+':x<0?'−':'')+cash(Math.abs(x));
+const pct=x=>x===0?'0%':(x>0?'+':'−')+(Math.abs(x)<.00005?'<0.01':fmt(Math.abs(x)*100))+'%';
+const desc=x=>x===0?t('same'):t(x>0?'rise':'fall')+(lang?' ':'')+pct(Math.abs(x)).slice(1);
+const make=(tag,txt,cl)=>{const el=document.createElement(tag);if(txt!=null)el.textContent=txt;if(cl)el.className=cl;return el};
+for(const id of ['a','b']){
+  const line=make('div',null,'line'),title=make('b'),heading=make('span'),rate=make('small',null,'rate');
+  heading.dataset.k=id;title.append(make('span',id.toUpperCase(),'tag '+id),heading);
+  rate.id=id+'rate';line.append(title,rate);
+  const fields=make('div',null,'fields');
+  for(const field of ['price','count','size','unit']){
+    const label=make('label'),cap=make('span'),input=make(field==='unit'?'select':'input');
+    cap.dataset.k=field;input.id=id+field;
+    if(field==='unit')for(const u of Object.keys(units)){const o=make('option',unit(u));o.value=u;input.append(o)}
+    else{input.inputMode=field==='count'?'numeric':'decimal';input.autocomplete='off'}
+    label.append(cap,input);fields.append(label)
+  }
+  $('packs').append(line,fields)
+}
+function pack(id){return ['price','count','size','unit'].map(k=>$(id+k).value.trim())}
+function writePack(id,r){['price','count','size','unit'].forEach((k,i)=>$(id+k).value=r[i])}
+function loadItem(name,a,b,qty){$('name').value=name;writePack('a',a);writePack('b',b);$('qty').value=qty;$('feedback').textContent='';render()}
+function example(i){chosen=i;const [names,a,b,q]=demo[i];loadItem(names[lang],a,b,q)}
+function render(){
+  document.querySelectorAll('[data-demo]').forEach(el=>{el.classList.toggle('active',+el.dataset.demo===chosen);el.setAttribute('aria-pressed',String(+el.dataset.demo===chosen))});
+  $('error').textContent='';$('bars').replaceChildren();$('save').disabled=true;
+  const name=$('name').value.trim(),a=pack('a'),b=pack('b');
+  current=null;
+  try{
+    const r=compare(a,b,$('qty').value),base=unit(r.A.base);
+    $('change').textContent=pct(r.ratio);
+    $('change').className='heroNum '+(r.ratio>0?'pos':'neg');
+    $('insight').textContent=t('box')+(lang?' ':'')+desc(r.gross)+(r.gross*r.ratio<0?t('but'):t('and'))+desc(r.ratio)+(lang?'.':'。');
+    for(const id of ['a','b']){
+      const x=r[id.toUpperCase()];
+      $(id+'rate').textContent=fmt(x.size,6)+' '+base+' · '+cash(x.rate,true)+'/'+base;
+      const pair=make('div',null,'stat'),track=make('div',null,'track'),bar=make('i');
+      pair.append(make('span',id.toUpperCase()+' / '+base),make('b',cash(x.rate,true)));
+      bar.style.width=x.rate/Math.max(r.A.rate,r.B.rate)*100+'%';
+      if(id==='b')bar.style.background=r.ratio>0?'#ffb18a':'#e0ef9d';
+      track.append(bar);$('bars').append(pair,track);
+    }
+    $('money').textContent=signed(r.change);$('money').className=r.change>0?'pos':'neg';
+    $('basis').textContent=lang?'Based on '+r.qty+' boxes of B · '+fmt(r.amount,5)+' '+base+' per month':'按每月 '+r.qty+' 箱 B 计算，共 '+fmt(r.amount,5)+' '+base;
+    if(!name){$('error').textContent=t('blank');return}
+    current={name,a,b,r};const found=cache.find(x=>x.name===name);
+    const saved=found && JSON.stringify(found)===JSON.stringify(current);
+    $('save').textContent=t(saved?'saved':found?'replace':'save');$('save').disabled=!!saved;
+  }catch(err){
+    $('error').textContent=t(err.message==='mismatch'?'mismatch':'bad');
+    for(const k of ['change','money','insight','basis','arate','brate'])$(k).textContent='—';
+  }
+}
+function draw(){
+  const area=$('rows');area.replaceChildren();$('curr').disabled=cache.length>0;$('curr').title=cache.length?t('locked'):'';
+  $('csv').disabled=!cache.length;$('total').textContent='';
+  if(!cache.length){area.append(make('div',t('empty'),'empty'));return}
+  const table=make('table'),head=table.createTHead().insertRow(),tbody=table.createTBody();
+  for(const h of [t('item'),t('unit'),'A','B','Δ %',t('volume'),t('impact'),''])head.append(make('th',h));
+  for(const [i,x] of cache.entries()){
+    const {r}=x,row=tbody.insertRow();
+    for(const val of [x.name,unit(r.A.base),fmt(r.A.rate,5),fmt(r.B.rate,5),pct(r.ratio),r.qty,signed(r.change)])row.insertCell().textContent=val;
+    const cell=row.insertCell(),remove=make('button',t('remove')),load=make('button',t('load'));
+    remove.onclick=()=>{cache.splice(i,1);$('feedback').textContent='';draw();render()};
+    load.onclick=()=>{chosen=-1;loadItem(x.name,x.a,x.b,r.qty);$('name').focus()};
+    cell.append(load,document.createTextNode(' '),remove)
+  }
+  area.append(table);
+  $('total').textContent=t('total')+'   '+signed(cache.reduce((n,x)=>n+x.r.change,0));
+}
+function translate(){
+  document.documentElement.lang=lang?'en':'zh-CN';document.title='PackDelta · '+t('title');
+  document.querySelectorAll('[data-k]').forEach(el=>el.textContent=t(el.dataset.k));
+  document.querySelectorAll('#packs option').forEach(el=>el.textContent=unit(el.value));
+  $('language').textContent=lang?'中文':'English';$('feedback').textContent='';
+  if(chosen>=0)$('name').value=demo[chosen][0][lang];
+  render();draw();
+}
+$('language').onclick=()=>{lang=1-lang;location.hash=lang?'en':'zh';translate()};
+window.addEventListener('hashchange',()=>{lang=location.hash==='#zh'?0:1;translate()});
+$('curr').value=lang?'USD':'CNY';$('curr').onchange=render;
+document.querySelectorAll('[data-demo]').forEach(el=>el.onclick=()=>example(+el.dataset.demo));
+document.querySelector('.card').addEventListener('input',()=>{chosen=-1;$('feedback').textContent='';render()});
+$('swap').onclick=()=>{chosen=-1;loadItem($('name').value,pack('b'),pack('a'),$('qty').value);$('feedback').textContent=t('exchange')};
+$('save').onclick=()=>{if(!current)return;const i=cache.findIndex(x=>x.name===current.name);if(i<0)cache.push(current);else cache[i]=current;$('feedback').textContent=t(i<0?'added':'updated');draw();render()};
+$('print').onclick=()=>window.print();
+$('csv').onclick=()=>{
+  const rows=[[t('item'),lang?'Currency':'币种',...['A','B'].flatMap(s=>['price','count','size','unit'].map(k=>s+' '+t(k))),t('unit'),'A / '+t('unit'),'B / '+t('unit'),'Δ %',t('volume'),t('impact')]];
+  for(const {name,a,b,r} of cache)rows.push([name,$('curr').value,...a,...b,r.A.base,+r.A.rate.toPrecision(10),+r.B.rate.toPrecision(10),+(r.ratio*100).toFixed(6),r.qty,+r.change.toFixed(6)]);
+  const url=URL.createObjectURL(new Blob([toCSV(rows)],{type:'text/csv;charset=utf-8'}));
+  const a=make('a');a.href=url;a.download='packdelta-'+$('curr').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
+};
+example(0);translate();
+</script></body></html>
