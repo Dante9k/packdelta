@@ -158,8 +158,9 @@ function render(){
     $('money').textContent=signed(r.change);$('money').className=r.change>0?'pos':'neg';
     $('basis').textContent=lang?'Based on '+r.qty+' boxes of B · '+fmt(r.amount,5)+' '+base+' per month':'按每月 '+r.qty+' 箱 B 计算，共 '+fmt(r.amount,5)+' '+base;
     if(!name){$('error').textContent=t('blank');return}
-    current={name,a,b,r};const found=cache.find(x=>x.name===name);
-    const saved=found && JSON.stringify(found)===JSON.stringify(current);
+    const found=cache.find(x=>x.name===name);
+    current={name,a,b,r,example:chosen>=0?chosen:undefined};
+    const saved=found && JSON.stringify([found.a,found.b,found.r.qty])===JSON.stringify([a,b,r.qty]);
     $('save').textContent=t(saved?'saved':found?'replace':'save');$('save').disabled=!!saved;
   }catch(err){
     $('error').textContent=t(err.message==='mismatch'?'mismatch':'bad');
@@ -181,7 +182,7 @@ function draw(){
     cell.append(load,document.createTextNode(' '),remove)
   }
   area.append(table);
-  $('total').textContent=t('total')+'   '+signed(cache.reduce((n,x)=>n+x.r.change,0));
+  $('total').textContent=t('total')+'   '+signed(Number(cache.reduce((n,x)=>n+x.r.change,0).toFixed(6)));
 }
 function translate(){
   document.documentElement.lang=lang?'en':'zh-CN';document.title='PackDelta · '+t('title');
@@ -189,6 +190,9 @@ function translate(){
   document.querySelectorAll('#packs option').forEach(el=>el.textContent=unit(el.value));
   $('language').textContent=lang?'中文':'English';$('feedback').textContent='';
   if(chosen>=0)$('name').value=demo[chosen][0][lang];
+  for(const x of cache){
+    if(x.example!==undefined && !cache.some(y=>y!==x&&y.name===demo[x.example][0][lang]))x.name=demo[x.example][0][lang];
+  }
   render();draw();
 }
 $('language').onclick=()=>{lang=1-lang;location.hash=lang?'en':'zh';translate()};

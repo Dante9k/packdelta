@@ -34,3 +34,32 @@ for(let i=1;i<=500;i++){
   near(compare(b,b,7).change,0);
 }
 console.log('Pass: 1,500 comparisons, 3 examples, conversions, bounds and CSV checks');
+
+// Exercise language changes and row updates against a minimal in-memory view.
+const ids=new Map();
+function element(){
+  return {dataset:{},style:{},classList:{toggle(){}},get value(){return this.v??''},
+    set value(z){this.v=String(z)},append(){},setAttribute(){},
+    replaceChildren(){},addEventListener(){},createTHead:element,createTBody:element,
+    insertCell:element,insertRow:element,set id(key){ids.set(key,this)}};
+}
+const byId=id=>{if(!ids.has(id))ids.set(id,element());return ids.get(id)};
+const ui=vm.createContext({
+  location:{hash:'#zh'},window:{addEventListener(){}},
+  document:{documentElement:{},getElementById:byId,createElement:element,createTextNode:element,
+    querySelectorAll:()=>[],querySelector:element}
+});
+vm.runInContext(blocks.join('\n'),ui);
+assert.equal(byId('change').textContent,'+14%');
+byId('save').onclick();
+ui.example(1);byId('save').onclick();byId('language').onclick();
+assert.equal(byId('save').disabled,true);
+assert.ok(byId('total').textContent.endsWith('282.80'));
+assert.deepEqual(Array.from(vm.runInContext('cache.map(x=>x.name)',ui)),['Pasta','Rolled oats']);
+byId('qty').value='4';ui.render();byId('save').onclick();
+assert.equal(vm.runInContext('cache.length',ui),2);
+assert.ok(byId('total').textContent.endsWith('285.60'));
+byId('bunit').value='mL';ui.render();
+assert.equal(byId('save').disabled,true);
+assert.equal(byId('money').textContent,'—');
+console.log('Pass: switching languages, editing rows, mixed units and totals');
