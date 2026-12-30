@@ -37,7 +37,7 @@
 <div class="scroll" id="rows"></div><div class="bar"><strong id="total"></strong><small id="feedback" aria-live="polite"></small></div>
 <small data-k="local"></small></section>
 <details><summary data-k="how"></summary><p data-k="formula"></p><p data-k="note"></p></details>
-</main><footer><span data-k="privacy"></span><a href="https://github.com/Dante9k/packdelta/issues/new" target="_blank" rel="noopener noreferrer" data-k="ask"></a></footer>
+</main><footer><span data-k="privacy"></span><a id="freight" href="https://dante9k.github.io/packdelta/freight.html">到店成本 / Include freight</a><a href="https://github.com/Dante9k/packdelta/issues/new" target="_blank" rel="noopener noreferrer" data-k="ask"></a></footer>
 <script id="math">
 'use strict';
 const units = {
@@ -186,6 +186,8 @@ function draw(){
 }
 function translate(){
   document.documentElement.lang=lang?'en':'zh-CN';document.title='PackDelta · '+t('title');
+  $('freight').href='https://dante9k.github.io/packdelta/freight.html#'+(lang?'en':'zh');
+  $('freight').textContent=lang?'Compare with delivery costs ↗':'对比含运费的到店成本 ↗';
   document.querySelectorAll('[data-k]').forEach(el=>el.textContent=t(el.dataset.k));
   document.querySelectorAll('#packs option').forEach(el=>el.textContent=unit(el.value));
   $('language').textContent=lang?'中文':'English';$('feedback').textContent='';

@@ -23,6 +23,12 @@ Weight converts to kilograms, liquid volume to litres, and pieces stay separate.
 
 ## For kitchens, shops and homes
 
+[Compare two deliveries](https://dante9k.github.io/packdelta/freight.html#en) · [对比含运费的到店成本](https://dante9k.github.io/packdelta/freight.html#zh)
+
+If the supplier changes item codes, first match the same product and grade yourself. Enter both case sizes, the goods subtotal of each invoice and its freight charge. The tool estimates delivery cost by the item's share of total goods value. An earlier case at 120 for 6 kg with 2% freight costs 20.40/kg delivered. A replacement at 114 for 5 kg with 5% freight costs 23.94/kg. At 100 kg a month, 280 of the increase comes from goods and 74 from freight. The sample figures are fictional. The fee allocation is a comparison assumption. Use your own billed amounts where charges are item-specific.
+
+新旧货号由使用者核对。输入两次包装规格、整单货款和运费，按货值占比分摊费用。例中每月等量使用 100 公斤，货价变化带来 280 的差额，运费变化另加 74。此处仅用虚构数据演示。页面可单独下载为 HTML，填写后可打印。请勿公开真实发票。
+
 Try the pasta, oats and guest soap examples. To request support for a supplier's pack format, [open an issue with a fictional row](https://github.com/Dante9k/packdelta/issues/new). Issues are public. Leave out invoices, account details, customer names and contact details.
 
 ## 中文
@@ -32,5 +38,6 @@ Try the pasta, oats and guest soap examples. To request support for a supplier's
 ## Verification
 
 Run `node test.cjs` with Node.js 18 or later. No installation steps or hosted APIs are needed.
+Run `node test-freight.cjs` to check conversions, cost components and the two delivery examples.
 
 All rights reserved. You may download the public HTML file and run it unmodified for your own comparisons. No permission to redistribute or resell the software is granted.

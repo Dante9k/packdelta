@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare delivered cost across two invoices when a supplier changes pack sizes, item codes or freight. No uploads.">
+<title>PackDelta · 到店成本 / Delivered cost</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1110px;padding:0 4%;color:#16382e;background:#f5f4ec;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{padding:18px 0;border-bottom:1px solid #c8d3c8}
+a{color:#145641;text-underline-offset:4px}header a{text-decoration:none;font-weight:740;font-size:19px}
+h1{font-size:clamp(27px,4vw,44px);letter-spacing:-.03em;line-height:1.17;margin:25px 0 8px}
+p{margin:6px 0 15px} small,footer,p,.hint{font-size:14px;color:#486158}
+button,select,input{font:inherit;color:inherit;border:1px solid #a3b7a9;background:#fff;border-radius:8px;padding:8px}
+button,select{cursor:pointer}button{padding:8px 13px;font-size:14px;font-weight:600}button:hover{background:#e8f4c3}
+:focus-visible{outline:3px solid #e49447;outline-offset:1px}
+.layout{display:grid;grid-template-columns:minmax(360px,1.18fr) minmax(290px,1fr);gap:20px;align-items:start;margin:20px 0}
+section,aside{padding:20px;border-radius:16px}section{background:#fff;border:1px solid #d6ded6}
+.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;gap:9px 12px;font-size:14px}
+.grid strong{text-align:right}.grid input,.grid select{width:100%;min-width:0;text-align:right;font-size:16px}
+fieldset{border:0;border-top:1px solid #d6ded6;padding:12px 0 0;margin:14px 0 0}
+#qty{max-width:106px;text-align:right}input[aria-invalid=true]{border-color:#ad340c;background:#fff1e1}
+aside{background:#123e33;color:#f8fcf6}aside p,aside small{color:#c9dfd4}
+#result{display:block;color:#deef93;font-size:clamp(28px,4.3vw,43px);letter-spacing:-.03em;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:10px 0;border-bottom:1px solid #ffffff38;text-align:right;overflow-wrap:anywhere;max-width:110px}
+th:first-child{text-align:left;font-weight:500}
+#note{font-size:15px;color:#fff;margin:20px 0}
+#status{margin:3px 0 15px;color:#ffdb9e}#status:empty{display:none}
+footer{border-top:1px solid #c8d3c8;border-bottom:0;margin:28px 0}
+@media(max-width:790px){.layout{grid-template-columns:1fr}.grid{gap:8px;grid-template-columns:1fr 1fr 1fr}section,aside{padding:14px}header{padding:13px 0}.grid input,.grid select{padding:7px 4px}.row{gap:8px}}
+@media print{body,section,aside{background:white!important;color:#111!important;padding:0}#result,aside p,aside small,#note{color:#143429}button,footer,header select,.tools{display:none}.layout{display:block}td,th{border-bottom:1px solid #aaa}input,select{border:none;padding:0!important}aside{margin-top:14px}section{padding:10px}h1{font-size:24px}}
+</style>
+<header><a id="back" href="index.html">← PackDelta</a><div class="row"><select id="money" aria-label="货币 / Currency"><option>USD</option><option>CNY</option><option>EUR</option><option>GBP</option><option>HKD</option><option>TWD</option><option>CAD</option><option>AUD</option></select><button id="language">English</button></div></header>
+<h1 id="head"></h1><p id="intro"></p>
+<div class="row tools"><span id="example" class="hint"></span><div class="row"><button id="pasta"></button><button id="oil"></button><button id="clear"></button></div></div>
+<main class="layout">
+<section>
+<div class="grid" id="inputs"></div>
+<fieldset><div class="row"><label for="qty" id="use"></label><span><input type="number" step="any" min="0" id="qty"> <b id="base"></b></span></div></fieldset>
+<p id="how"></p>
+</section>
+<aside aria-live="polite">
+<small id="summary"></small><strong id="result"></strong>
+<div id="status" role="alert"></div>
+<div id="panel"><p id="rate"></p><table><thead><tr><th id="per"></th><th id="before"></th><th id="after"></th></tr></thead><tbody id="rows"></tbody></table>
+<p id="note"></p>
+<button id="print"></button></div>
+</aside>
+</main>
+<p id="limits"></p><footer><span id="privacy"></span><a href="https://github.com/Dante9k/packdelta/issues/new" id="ask" rel="noopener noreferrer"></a></footer>
+<script id="engine">
+const UNIT={g:['kg',.001],kg:['kg',1],lb:['kg',.45359237],oz:['kg',.028349523125],mL:['L',.001],L:['L',1],ea:['ea',1]};
+function calc(a,b,q){
+ for(const [idx,x] of [a,b].entries()){
+   for(const key of ['amount','count','size','goods','fee']){
+     const v=x[key];
+     if(!Number.isFinite(v)||v>1e10||v<0||(key!=='fee'&&v===0)||(key==='count'&&!Number.isSafeInteger(v)))return {error:key,idx};
+   }
+   if(!UNIT[x.unit])return {error:'unit',idx};
+   if(x.goods<x.amount)return {error:'invoice',idx};
+ }
+ if(!Number.isFinite(q)||q<=0||q>1e10)return {error:'qty'};
+ const unit=UNIT[a.unit][0];
+ if(unit!==UNIT[b.unit][0])return {error:'unit',idx:1};
+ if(unit==='ea'&&(!Number.isInteger(q)||![a,b].every(x=>Number.isInteger(x.size))))return {error:'each'};
+ const prices=[a,b].map(x=>{const packed=x.count*x.size*UNIT[x.unit][1],net=x.amount/packed,freight=net*x.fee/x.goods;return {packed,net,freight,total:net+freight}});
+ const [x,y]=prices,delta=(y.total-x.total)*q,product=(y.net-x.net)*q,shipping=(y.freight-x.freight)*q,change=y.total/x.total-1;
+ if(![delta,product,shipping,change,x.total,y.total,x.packed,y.packed].every(Number.isFinite))return {error:'overflow'};
+ return {prices,unit,delta,product,shipping,change};
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+let en=location.hash==='#en'||(location.hash!=='#zh'&&!navigator.language.startsWith('zh')), mode='pasta';
+const t=(a,b)=>en?b:a, set=(k,a,b)=>$(k).textContent=t(a,b),bname=u=>u==='ea'?t('件','items'):u;
+const fields=[['code','货号（可空）','Item code (optional)'],['amount','一箱净价','Net price per case'],['count','每箱包数','Packs per case'],['size','每包净含量','Net size per pack'],['unit','计量单位','Unit'],['goods','整单货款','Goods subtotal'],['fee','整单运杂费','Freight & fees']];
+const pair=(tag,parent)=>{let e=document.createElement(tag);parent.append(e);return e};
+const grid=$('inputs');pair('span',grid);for(const id of ['old','newer'])pair('strong',grid).id=id;
+for(const [id] of fields){
+ const label=pair('span',grid);label.id='lbl'+id;
+ for(const i of [0,1]){
+  const el=pair(id==='unit'?'select':'input',grid);el.id=id+i;
+  if(id==='unit')for(const u in UNIT)el.add(new Option(u,u));
+  else if(id==='code')el.maxLength=45;
+  else {el.type='number';el.min=0;el.step=id==='count'?'1':'any'}
+ }
+}
+function translate(){
+ document.documentElement.lang=en?'en':'zh-CN';$('back').href='index.html#'+(en?'en':'zh');
+ set('language','English','中文');set('head','这次涨的是货价，还是运费？','Is it the goods or the delivery?');
+ set('intro','同一种货改了货号或包装？对照两张账单，按相同用量拆出每月差额。','Match the same item across two invoices, even when the code or pack size changes.');
+ set('pasta','意面换包装','Smaller cases');set('oil','油价没变','Higher freight');set('clear','清空示例','Clear');
+ set('old','旧账单','Earlier');set('newer','新账单','Later');
+ for(const [key,cn,us] of fields){
+   set('lbl'+key,cn,us);
+   for(const i of [0,1])$(key+i).setAttribute('aria-label',$(i?'newer':'old').textContent+' '+t(cn,us));
+ }
+ for(const i of [0,1])$('unit'+i).options[6].text=bname('ea');
+ set('use','每月使用量','Monthly usage');
+ set('how','整单货款含这件商品，不含税和运费。用同一币种，不自动换汇。没有运费就填 0。','Use the same currency and tax basis. Include the item in the goods subtotal. Exclude tax and freight. Enter 0 for free delivery.');
+ set('summary','每月到店成本变化','Monthly change in delivered cost');
+ set('before','原来','Before');set('after','现在','Now');
+ set('print','打印或另存 PDF','Print or save PDF');
+ set('limits','运费按商品净额占整单货款的比例估算。若按重量收费、运费已计入箱价，或商品品质不同，需要另行核对。结果按相同用量计算，未计整箱取整和损耗。','This estimate allocates freight by each line’s share of total goods value. Check separately for weight-based delivery, freight already in case prices or different grades. Usage is continuous and excludes case rounding and spoilage.');
+ set('privacy','只在本机计算，刷新会清空。','Local calculation. Reloading clears your entries.');
+ set('ask','用虚构数据反馈包装问题 ↗','Suggest a pack format with fictional data ↗');
+ render();
+}
+function read(i){return Object.fromEntries(fields.map(([k])=>[k,['unit','code'].includes(k)?$(k+i).value:$(k+i).valueAsNumber]))}
+function render(){
+ const a=read(0),b=read(1),r=calc(a,b,$('qty').valueAsNumber),u=bname(UNIT[a.unit][0]);
+ $('base').textContent=u;
+ set('example',mode?'当前为虚构算例':'自填数据，请确认两行是同一商品',mode?'Fictional example':'Your entries. Match the same product on both sides.');
+ $('panel').hidden=!!r.error;$('status').textContent='';$('result').textContent='—';
+ for(const e of document.querySelectorAll('input,select'))e.removeAttribute('aria-invalid');
+ if(r.error){
+   const err=r.error,errors={invoice:['整单货款不能少于一箱净价。','The goods subtotal cannot be less than one case.'],unit:['重量、容量、件数不能混比。','Use compatible units on both sides.'],each:['按件时请填写整数件数和用量。','Use whole counts for individual items.'],count:['每箱包数必须是正整数。','Packs per case must be a positive whole number.'],fee:['请填写运费，免运费填 0。','Enter freight or 0 for free delivery.']};
+   $('status').textContent=t(...(errors[err]||['请填写有效的正数。','Enter positive values to compare.']));
+   const bad=$(err==='qty'?'qty':(err==='invoice'?'goods':err)+r.idx);if(bad)bad.setAttribute('aria-invalid','true');return
+ }
+ const fmt=(x,p=2)=>x.toLocaleString(en?'en-US':'zh-CN',{maximumFractionDigits:p,minimumFractionDigits:2}),signed=x=>Math.abs(x)<.005?'0.00':(x<0?'−':'+')+fmt(Math.abs(x));
+ $('result').textContent=$('money').value+' '+signed(r.delta);
+ set('rate','每'+u+'含运费变化 '+signed(r.change*100)+'%','Delivered cost per '+u+'   '+signed(r.change*100)+'%');
+ $('per').textContent=t('每','Per ')+u;$('rows').replaceChildren();
+ for(const [key,cn,us] of [['packed','每箱总量','Units per case'],['net','货价','Goods'],['freight','分摊运费','Freight share'],['total','到店单价','Delivered']]){
+  const row=pair('tr',$('rows'));pair('th',row).textContent=t(cn,us);
+  for(const p of r.prices)pair('td',row).textContent=fmt(p[key],6)
+ }
+ set('note','每月货价影响 '+signed(r.product)+'，运费影响 '+signed(r.shipping)+'。分项显示可能有舍入差。','Monthly goods impact '+signed(r.product)+'. Freight impact '+signed(r.shipping)+'. Components may differ by rounding.');
+}
+function demo(id){
+ mode=id;
+ const vals=id==='pasta'?[['P01',120,12,500,'g',600,12],['R33',114,10,500,'g',570,28.5],100]:id==='oil'?[['A6',48,6,1,'L',240,6],['B8',48,8,750,'mL',240,24],100]:[['','','','','kg','',''],['','','','','kg','',''],''];
+ for(const i of [0,1])fields.forEach(([k],j)=>$(k+i).value=vals[i][j]);
+ $('qty').value=vals[2];render()
+}
+$('pasta').onclick=()=>demo('pasta');$('oil').onclick=()=>demo('oil');$('clear').onclick=()=>demo('');
+$('language').onclick=()=>{en=!en;location.hash=en?'en':'zh';translate()};
+document.addEventListener('input',e=>{if(e.target.id!=='money')mode='';render()});$('print').onclick=()=>window.print();
+$('money').value=en?'USD':'CNY';demo('pasta');translate();
+</script>
+</html>
